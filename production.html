@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Inventory Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="assets/css/custom.css">
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen overflow-hidden">
+        <aside id="sidebar" class="bg-slate-800 w-64 flex-shrink-0 hidden md:flex flex-col transition-all duration-300">
+            <div class="p-6 border-b border-slate-700">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="package" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-white font-bold text-lg">IMS</h1>
+                        <p class="text-gray-400 text-xs">PT Karya Presisi</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-b border-slate-700">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-slate-600 rounded-full flex items-center justify-center">
+                        <i data-lucide="user" class="w-5 h-5 text-gray-300"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-white text-sm font-medium" id="userName">Admin</p>
+                        <p class="text-gray-400 text-xs" id="userRole">Administrator</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                <a href="dashboard.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="materials.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="box" class="w-5 h-5"></i>
+                    <span class="font-medium">Materials</span>
+                </a>
+                <a href="stock-movement.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="repeat" class="w-5 h-5"></i>
+                    <span class="font-medium">Stock Movement</span>
+                </a>
+                <a href="production.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="factory" class="w-5 h-5"></i>
+                    <span class="font-medium">Production Orders</span>
+                </a>
+                <a href="reports.html" class="flex items-center space-x-3 px-4 py-3 text-white bg-green-700 rounded-lg">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span class="font-medium">Reports</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-700 space-y-2">
+                <a href="https://bagasaria93.github.io" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    <span class="font-medium">Back to Portfolio</span>
+                </a>
+                <button onclick="logout()" class="w-full flex items-center space-x-3 px-4 py-3 text-red-400 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                    <span class="font-medium">Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white border-b border-gray-200 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button id="sidebarToggle" class="md:hidden text-gray-600 hover:text-gray-900">
+                            <i data-lucide="menu" class="w-6 h-6"></i>
+                        </button>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-900">Dashboard</h2>
+                            <p class="text-sm text-gray-600">Inventory Management Overview</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="dropdown">
+                            <button onclick="toggleNotifications()" class="relative text-gray-600 hover:text-gray-900 transition">
+                                <i data-lucide="bell" class="w-6 h-6"></i>
+                                <span id="notificationBadge" class="notification-badge absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-semibold">3</span>
+                            </button>
+                            
+                            <div id="notificationDropdown" class="dropdown-menu">
+                                <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                                    <h3 class="font-bold text-gray-900">Notifications</h3>
+                                    <button onclick="markAllAsRead()" class="text-xs text-green-700 hover:text-green-800 font-medium">Mark all read</button>
+                                </div>
+                                <div class="max-h-96 overflow-y-auto">
+                                    <div class="notification-item p-4 border-b border-gray-50 cursor-pointer">
+                                        <div class="flex items-start space-x-3">
+                                            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                                <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-semibold text-gray-900">Low Stock Alert</p>
+                                                <p class="text-xs text-gray-600 mt-1">Bearing 6206 stock below minimum level</p>
+                                                <p class="text-xs text-gray-400 mt-1">2 minutes ago</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="notification-item p-4 border-b border-gray-50 cursor-pointer">
+                                        <div class="flex items-start space-x-3">
+                                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                                <i data-lucide="package-check" class="w-5 h-5 text-green-600"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-semibold text-gray-900">Stock Received</p>
+                                                <p class="text-xs text-gray-600 mt-1">80 units of Bearing 6205 added to inventory</p>
+                                                <p class="text-xs text-gray-400 mt-1">1 hour ago</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="notification-item p-4 border-b border-gray-50 cursor-pointer">
+                                        <div class="flex items-start space-x-3">
+                                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                                <i data-lucide="clipboard-check" class="w-5 h-5 text-blue-600"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-semibold text-gray-900">Production Order Completed</p>
+                                                <p class="text-xs text-gray-600 mt-1">Order PO-20250129-001 has been completed</p>
+                                                <p class="text-xs text-gray-400 mt-1">3 hours ago</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="notification-item p-4 border-b border-gray-50 cursor-pointer">
+                                        <div class="flex items-start space-x-3">
+                                            <div class="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                                <i data-lucide="truck" class="w-5 h-5 text-amber-600"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-semibold text-gray-900">Shipment Arriving</p>
+                                                <p class="text-xs text-gray-600 mt-1">Material delivery scheduled for tomorrow</p>
+                                                <p class="text-xs text-gray-400 mt-1">5 hours ago</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-3 border-t border-gray-100 text-center">
+                                    <a href="#" class="text-sm text-green-700 hover:text-green-800 font-medium">View all notifications</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dropdown">
+                            <button onclick="toggleProfile()" class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center hover:bg-green-700 transition">
+                                <i data-lucide="user" class="w-5 h-5 text-white"></i>
+                            </button>
+                            
+                            <div id="profileDropdown" class="dropdown-menu profile-menu">
+                                <div class="p-4 border-b border-gray-100">
+                                    <p class="font-semibold text-gray-900" id="headerUserName">Budi Santoso</p>
+                                    <p class="text-xs text-gray-600" id="headerUserRole">Administrator</p>
+                                </div>
+                                <div class="py-2">
+                                    <a href="#" class="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 transition">
+                                        <i data-lucide="user-circle" class="w-5 h-5 text-gray-600"></i>
+                                        <span class="text-sm text-gray-700">My Profile</span>
+                                    </a>
+                                    <a href="#" class="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 transition">
+                                        <i data-lucide="settings" class="w-5 h-5 text-gray-600"></i>
+                                        <span class="text-sm text-gray-700">Settings</span>
+                                    </a>
+                                    <a href="#" class="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 transition">
+                                        <i data-lucide="help-circle" class="w-5 h-5 text-gray-600"></i>
+                                        <span class="text-sm text-gray-700">Help & Support</span>
+                                    </a>
+                                </div>
+                                <div class="border-t border-gray-100 py-2">
+                                    <button onclick="logout()" class="w-full flex items-center space-x-3 px-4 py-3 hover:bg-red-50 transition text-left">
+                                        <i data-lucide="log-out" class="w-5 h-5 text-red-600"></i>
+                                        <span class="text-sm text-red-600 font-medium">Logout</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div id="dropdownOverlay" class="dropdown-overlay" onclick="closeAllDropdowns()"></div>
+
+            <main class="flex-1 overflow-y-auto p-6">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 mb-6">
+                    <div class="border-b border-gray-200">
+                        <div class="flex space-x-2 p-4 overflow-x-auto">
+                            <button onclick="switchTab('stock-movement')" data-tab="stock-movement" class="report-tab px-6 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition">
+                                Stock Movement Report
+                            </button>
+                            <button onclick="switchTab('low-stock')" data-tab="low-stock" class="report-tab px-6 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition">
+                                Low Stock Report
+                            </button>
+                            <button onclick="switchTab('production')" data-tab="production" class="report-tab px-6 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition">
+                                Production Summary
+                            </button>
+                            <button onclick="switchTab('material-stock')" data-tab="material-stock" class="report-tab px-6 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition">
+                                Material Stock Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="stockMovementReport" class="report-content">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Stock Movement Filters</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">From Date</label>
+                                <input type="date" id="smDateFrom" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">To Date</label>
+                                <input type="date" id="smDateTo" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Movement Type</label>
+                                <select id="smType" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                                    <option value="">All Types</option>
+                                    <option value="in">Stock In</option>
+                                    <option value="out">Stock Out</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end space-x-3 mt-4">
+                            <button onclick="exportStockMovementReport()" class="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 font-medium">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Export CSV</span>
+                            </button>
+                            <button onclick="generateStockMovementReport()" class="px-6 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg font-medium">
+                                Generate Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="smResults" class="hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="text-sm font-medium text-gray-600">Total Stock In</h4>
+                                    <i data-lucide="arrow-down-circle" class="w-5 h-5 text-green-600"></i>
+                                </div>
+                                <p class="text-2xl font-bold text-gray-900" id="smTotalIn">0</p>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="text-sm font-medium text-gray-600">Total Stock Out</h4>
+                                    <i data-lucide="arrow-up-circle" class="w-5 h-5 text-red-600"></i>
+                                </div>
+                                <p class="text-2xl font-bold text-gray-900" id="smTotalOut">0</p>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="text-sm font-medium text-gray-600">Net Movement</h4>
+                                    <i data-lucide="trending-up" class="w-5 h-5 text-blue-600"></i>
+                                </div>
+                                <p class="text-2xl font-bold text-gray-900" id="smNetMovement">0</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 mb-6 p-6">
+                            <h3 class="text-lg font-bold text-gray-900 mb-4">Movement Trend</h3>
+                            <canvas id="smChart" height="300"></canvas>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div class="p-6 border-b border-gray-100">
+                                <h3 class="text-lg font-bold text-gray-900">Movement Details</h3>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Date</th>
+                                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Material</th>
+                                            <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Type</th>
+                                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Quantity</th>
+                                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Reference</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="smTableBody" class="divide-y divide-gray-100">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="lowStockReport" class="report-content hidden">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Low Stock Filters</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                                <select id="lsCategory" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                                    <option value="">All Categories</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="generateLowStockReport()" class="w-full px-6 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg font-medium">
+                                    Generate Report
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="lsResults" class="hidden">
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div class="p-6 border-b border-gray-100">
+                                <h3 class="text-lg font-bold text-gray-900">Low Stock Materials</h3>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Material Code</th>
+                                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Material Name</th>
+                                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Category</th>
+                                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Current Stock</th>
+                                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Min Stock</th>
+                                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Deficit</th>
+                                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Recommendation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lsTableBody" class="divide-y divide-gray-100">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="productionReport" class="report-content hidden">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Production Summary Filters</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">From Date</label>
+                                <input type="date" id="prDateFrom" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">To Date</label>
+                                <input type="date" id="prDateTo" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                                <select id="prStatus" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                                    <option value="">All Status</option>
+                                    <option value="draft">Draft</option>
+                                    <option value="in-progress">In Progress</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="closed">Closed</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end mt-4">
+                            <button onclick="generateProductionReport()" class="px-6 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg font-medium">
+                                Generate Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="prResults" class="hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                                <h4 class="text-sm font-medium text-gray-600 mb-2">Draft</h4>
+                                <p class="text-2xl font-bold text-gray-600" id="prDraft">0</p>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                                <h4 class="text-sm font-medium text-gray-600 mb-2">In Progress</h4>
+                                <p class="text-2xl font-bold text-blue-600" id="prInProgress">0</p>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                                <h4 class="text-sm font-medium text-gray-600 mb-2">Completed</h4>
+                                <p class="text-2xl font-bold text-green-600" id="prCompleted">0</p>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                                <h4 class="text-sm font-medium text-gray-600 mb-2">Closed</h4>
+                                <p class="text-2xl font-bold text-gray-800" id="prClosed">0</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                                <h3 class="text-lg font-bold text-gray-900 mb-4">Orders by Status</h3>
+                                <canvas id="prStatusChart" height="300"></canvas>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                                <h3 class="text-lg font-bold text-gray-900 mb-4">Top Materials Used</h3>
+                                <div id="prTopMaterials" class="space-y-3">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="materialStockReport" class="report-content hidden">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Material Stock Filters</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                                <select id="msCategory" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                                    <option value="">All Categories</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Stock Status</label>
+                                <select id="msStatus" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                                    <option value="">All Status</option>
+                                    <option value="normal">Normal</option>
+                                    <option value="low">Low Stock</option>
+                                    <option value="out">Out of Stock</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end mt-4">
+                            <button onclick="generateMaterialStockReport()" class="px-6 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg font-medium">
+                                Generate Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="msResults" class="hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                                <h4 class="text-sm font-medium text-gray-600 mb-2">Total Materials</h4>
+                                <p class="text-2xl font-bold text-gray-900" id="msTotalMaterials">0</p>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                                <h4 class="text-sm font-medium text-gray-600 mb-2">Total Stock Value</h4>
+                                <p class="text-2xl font-bold text-green-600" id="msTotalValue">Rp 0</p>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                                <h4 class="text-sm font-medium text-gray-600 mb-2">Low Stock Items</h4>
+                                <p class="text-2xl font-bold text-red-600" id="msLowStock">0</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                                <h3 class="text-lg font-bold text-gray-900 mb-4">Stock by Category</h3>
+                                <canvas id="msCategoryChart" height="300"></canvas>
+                            </div>
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                                <h3 class="text-lg font-bold text-gray-900 mb-4">Stock Value by Category</h3>
+                                <canvas id="msValueChart" height="300"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div class="p-6 border-b border-gray-100">
+                                <h3 class="text-lg font-bold text-gray-900">Material Details</h3>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Code</th>
+                                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Name</th>
+                                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Category</th>
+                                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Stock</th>
+                                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Unit Price</th>
+                                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Total Value</th>
+                                            <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="msTableBody" class="divide-y divide-gray-100">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="mobileMenu" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden md:hidden">
+        <div class="bg-slate-800 w-64 h-full overflow-y-auto">
+            <div class="p-6 border-b border-slate-700 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="package" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-white font-bold text-lg">IMS</h1>
+                        <p class="text-gray-400 text-xs">PT Karya Presisi</p>
+                    </div>
+                </div>
+                <button id="closeMobileMenu" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="p-4 border-b border-slate-700">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-slate-600 rounded-full flex items-center justify-center">
+                        <i data-lucide="user" class="w-5 h-5 text-gray-300"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-white text-sm font-medium" id="mobileUserName">Admin</p>
+                        <p class="text-gray-400 text-xs" id="mobileUserRole">Administrator</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="p-4 space-y-2">
+                <a href="dashboard.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="materials.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="box" class="w-5 h-5"></i>
+                    <span class="font-medium">Materials</span>
+                </a>
+                <a href="stock-movement.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="repeat" class="w-5 h-5"></i>
+                    <span class="font-medium">Stock Movement</span>
+                </a>
+                <a href="production.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="factory" class="w-5 h-5"></i>
+                    <span class="font-medium">Production Orders</span>
+                </a>
+                <a href="reports.html" class="flex items-center space-x-3 px-4 py-3 text-white bg-green-700 rounded-lg">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span class="font-medium">Reports</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-700 space-y-2">
+                <a href="https://bagasaria93.github.io" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    <span class="font-medium">Back to Portfolio</span>
+                </a>
+                <button onclick="logout()" class="w-full flex items-center space-x-3 px-4 py-3 text-red-400 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                    <span class="font-medium">Logout</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="data/sample-data.js"></script>
+    <script src="assets/js/storage.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/reports.js"></script>
+    <script>
+        if (!isAuthenticated()) {
+            window.location.href = 'index.html';
+        }
+
+        const user = getCurrentUser();
+        document.getElementById('userName').textContent = user.fullName;
+        document.getElementById('userRole').textContent = user.role;
+        document.getElementById('mobileUserName').textContent = user.fullName;
+        document.getElementById('mobileUserRole').textContent = user.role;
+        document.getElementById('headerUserName').textContent = user.fullName;
+        document.getElementById('headerUserRole').textContent = user.role;
+
+        lucide.createIcons();
+
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.getElementById('mobileMenu').classList.remove('hidden');
+            setTimeout(() => lucide.createIcons(), 100);
+        });
+
+        document.getElementById('closeMobileMenu').addEventListener('click', function() {
+            document.getElementById('mobileMenu').classList.add('hidden');
+        });
+
+        document.getElementById('mobileMenu').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.add('hidden');
+            }
+        });
+
+        initReportsPage();
+    </script>
+</body>
+</html>

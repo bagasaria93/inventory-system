@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Movement - Inventory Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="assets/css/custom.css">
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen overflow-hidden">
+        <aside id="sidebar" class="bg-slate-800 w-64 flex-shrink-0 hidden md:flex flex-col transition-all duration-300">
+            <div class="p-6 border-b border-slate-700">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="package" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-white font-bold text-lg">IMS</h1>
+                        <p class="text-gray-400 text-xs">PT Karya Presisi</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-b border-slate-700">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-slate-600 rounded-full flex items-center justify-center">
+                        <i data-lucide="user" class="w-5 h-5 text-gray-300"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-white text-sm font-medium" id="userName">Admin</p>
+                        <p class="text-gray-400 text-xs" id="userRole">Administrator</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                <a href="dashboard.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="materials.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="box" class="w-5 h-5"></i>
+                    <span class="font-medium">Materials</span>
+                </a>
+                <a href="stock-movement.html" class="flex items-center space-x-3 px-4 py-3 text-white bg-green-700 rounded-lg">
+                    <i data-lucide="repeat" class="w-5 h-5"></i>
+                    <span class="font-medium">Stock Movement</span>
+                </a>
+                <a href="production.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="factory" class="w-5 h-5"></i>
+                    <span class="font-medium">Production Orders</span>
+                </a>
+                <a href="reports.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span class="font-medium">Reports</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-700 space-y-2">
+                <a href="https://bagasaria93.github.io" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    <span class="font-medium">Back to Portfolio</span>
+                </a>
+                <button onclick="logout()" class="w-full flex items-center space-x-3 px-4 py-3 text-red-400 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                    <span class="font-medium">Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white border-b border-gray-200 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button id="sidebarToggle" class="md:hidden text-gray-600 hover:text-gray-900">
+                            <i data-lucide="menu" class="w-6 h-6"></i>
+                        </button>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-900">Dashboard</h2>
+                            <p class="text-sm text-gray-600">Inventory Management Overview</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="dropdown">
+                            <button onclick="toggleNotifications()" class="relative text-gray-600 hover:text-gray-900 transition">
+                                <i data-lucide="bell" class="w-6 h-6"></i>
+                                <span id="notificationBadge" class="notification-badge absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-semibold">3</span>
+                            </button>
+                            
+                            <div id="notificationDropdown" class="dropdown-menu">
+                                <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                                    <h3 class="font-bold text-gray-900">Notifications</h3>
+                                    <button onclick="markAllAsRead()" class="text-xs text-green-700 hover:text-green-800 font-medium">Mark all read</button>
+                                </div>
+                                <div class="max-h-96 overflow-y-auto">
+                                    <div class="notification-item p-4 border-b border-gray-50 cursor-pointer">
+                                        <div class="flex items-start space-x-3">
+                                            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                                <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-semibold text-gray-900">Low Stock Alert</p>
+                                                <p class="text-xs text-gray-600 mt-1">Bearing 6206 stock below minimum level</p>
+                                                <p class="text-xs text-gray-400 mt-1">2 minutes ago</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="notification-item p-4 border-b border-gray-50 cursor-pointer">
+                                        <div class="flex items-start space-x-3">
+                                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                                <i data-lucide="package-check" class="w-5 h-5 text-green-600"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-semibold text-gray-900">Stock Received</p>
+                                                <p class="text-xs text-gray-600 mt-1">80 units of Bearing 6205 added to inventory</p>
+                                                <p class="text-xs text-gray-400 mt-1">1 hour ago</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="notification-item p-4 border-b border-gray-50 cursor-pointer">
+                                        <div class="flex items-start space-x-3">
+                                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                                <i data-lucide="clipboard-check" class="w-5 h-5 text-blue-600"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-semibold text-gray-900">Production Order Completed</p>
+                                                <p class="text-xs text-gray-600 mt-1">Order PO-20250129-001 has been completed</p>
+                                                <p class="text-xs text-gray-400 mt-1">3 hours ago</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="notification-item p-4 border-b border-gray-50 cursor-pointer">
+                                        <div class="flex items-start space-x-3">
+                                            <div class="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                                <i data-lucide="truck" class="w-5 h-5 text-amber-600"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="text-sm font-semibold text-gray-900">Shipment Arriving</p>
+                                                <p class="text-xs text-gray-600 mt-1">Material delivery scheduled for tomorrow</p>
+                                                <p class="text-xs text-gray-400 mt-1">5 hours ago</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-3 border-t border-gray-100 text-center">
+                                    <a href="#" class="text-sm text-green-700 hover:text-green-800 font-medium">View all notifications</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dropdown">
+                            <button onclick="toggleProfile()" class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center hover:bg-green-700 transition">
+                                <i data-lucide="user" class="w-5 h-5 text-white"></i>
+                            </button>
+                            
+                            <div id="profileDropdown" class="dropdown-menu profile-menu">
+                                <div class="p-4 border-b border-gray-100">
+                                    <p class="font-semibold text-gray-900" id="headerUserName">Budi Santoso</p>
+                                    <p class="text-xs text-gray-600" id="headerUserRole">Administrator</p>
+                                </div>
+                                <div class="py-2">
+                                    <a href="#" class="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 transition">
+                                        <i data-lucide="user-circle" class="w-5 h-5 text-gray-600"></i>
+                                        <span class="text-sm text-gray-700">My Profile</span>
+                                    </a>
+                                    <a href="#" class="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 transition">
+                                        <i data-lucide="settings" class="w-5 h-5 text-gray-600"></i>
+                                        <span class="text-sm text-gray-700">Settings</span>
+                                    </a>
+                                    <a href="#" class="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 transition">
+                                        <i data-lucide="help-circle" class="w-5 h-5 text-gray-600"></i>
+                                        <span class="text-sm text-gray-700">Help & Support</span>
+                                    </a>
+                                </div>
+                                <div class="border-t border-gray-100 py-2">
+                                    <button onclick="logout()" class="w-full flex items-center space-x-3 px-4 py-3 hover:bg-red-50 transition text-left">
+                                        <i data-lucide="log-out" class="w-5 h-5 text-red-600"></i>
+                                        <span class="text-sm text-red-600 font-medium">Logout</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+<div id="dropdownOverlay" class="dropdown-overlay" onclick="closeAllDropdowns()"></div>
+
+            <main class="flex-1 overflow-y-auto p-6">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 mb-6 p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">From Date</label>
+                            <input type="date" id="dateFrom" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">To Date</label>
+                            <input type="date" id="dateTo" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Movement Type</label>
+                            <select id="typeFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                                <option value="">All Types</option>
+                                <option value="in">Stock In</option>
+                                <option value="out">Stock Out</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Material</label>
+                            <select id="materialFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                                <option value="">All Materials</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-200">
+                        <button onclick="exportMovements()" class="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 font-medium">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Export CSV</span>
+                        </button>
+                        <button onclick="openAddMovementModal()" class="flex items-center space-x-2 px-6 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg font-semibold">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                            <span>Add Movement</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 border-b border-gray-200">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Date & Time</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Material Code</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Material Name</th>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-gray-600 uppercase">Type</th>
+                                    <th class="px-6 py-4 text-right text-xs font-semibold text-gray-600 uppercase">Quantity</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Reference</th>
+                                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">User</th>
+                                    <th class="px-6 py-4 text-center text-xs font-semibold text-gray-600 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="movementsTable" class="divide-y divide-gray-100">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm text-gray-600">
+                                Showing <span id="showingStart">0</span> to <span id="showingEnd">0</span> of <span id="totalItems">0</span> movements
+                            </p>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="previousPage()" id="prevBtn" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    Previous
+                                </button>
+                                <div id="pageNumbers" class="flex items-center space-x-1">
+                                </div>
+                                <button onclick="nextPage()" id="nextBtn" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="mobileMenu" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden md:hidden">
+        <div class="bg-slate-800 w-64 h-full overflow-y-auto">
+            <div class="p-6 border-b border-slate-700 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="package" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-white font-bold text-lg">IMS</h1>
+                        <p class="text-gray-400 text-xs">PT Karya Presisi</p>
+                    </div>
+                </div>
+                <button id="closeMobileMenu" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="p-4 border-b border-slate-700">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-slate-600 rounded-full flex items-center justify-center">
+                        <i data-lucide="user" class="w-5 h-5 text-gray-300"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-white text-sm font-medium" id="mobileUserName">Admin</p>
+                        <p class="text-gray-400 text-xs" id="mobileUserRole">Administrator</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="p-4 space-y-2">
+                <a href="dashboard.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="materials.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="box" class="w-5 h-5"></i>
+                    <span class="font-medium">Materials</span>
+                </a>
+                <a href="stock-movement.html" class="flex items-center space-x-3 px-4 py-3 text-white bg-green-700 rounded-lg">
+                    <i data-lucide="repeat" class="w-5 h-5"></i>
+                    <span class="font-medium">Stock Movement</span>
+                </a>
+                <a href="production.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="factory" class="w-5 h-5"></i>
+                    <span class="font-medium">Production Orders</span>
+                </a>
+                <a href="reports.html" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span class="font-medium">Reports</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-700 space-y-2">
+                <a href="https://bagasaria93.github.io" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    <span class="font-medium">Back to Portfolio</span>
+                </a>
+                <button onclick="logout()" class="w-full flex items-center space-x-3 px-4 py-3 text-red-400 hover:bg-slate-700 rounded-lg transition">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                    <span class="font-medium">Logout</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="movementModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+                <h3 class="text-xl font-bold text-gray-900">Add Stock Movement</h3>
+                <button onclick="closeMovementModal()" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <form id="movementForm" class="p-6">
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Movement Type *</label>
+                        <div class="flex space-x-4">
+                            <label class="flex-1 relative">
+                                <input type="radio" name="movementType" value="in" checked class="peer sr-only">
+                                <div class="border-2 border-gray-300 peer-checked:border-green-600 peer-checked:bg-green-50 rounded-lg p-4 cursor-pointer transition">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                            <i data-lucide="arrow-down-circle" class="w-6 h-6 text-green-700"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-gray-900">Stock In</p>
+                                            <p class="text-xs text-gray-600">Add to inventory</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                            <label class="flex-1 relative">
+                                <input type="radio" name="movementType" value="out" class="peer sr-only">
+                                <div class="border-2 border-gray-300 peer-checked:border-red-600 peer-checked:bg-red-50 rounded-lg p-4 cursor-pointer transition">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                            <i data-lucide="arrow-up-circle" class="w-6 h-6 text-red-700"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-gray-900">Stock Out</p>
+                                            <p class="text-xs text-gray-600">Remove from inventory</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Material *</label>
+                        <select id="movementMaterial" required onchange="updateAvailableStock()"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                            <option value="">Select Material</option>
+                        </select>
+                        <p id="availableStock" class="text-sm text-gray-600 mt-2 hidden">
+                            Available stock: <span class="font-semibold" id="availableStockAmount">0</span>
+                        </p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Quantity *</label>
+                        <input type="number" id="movementQuantity" required min="1"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                        <p id="quantityError" class="text-sm text-red-600 mt-1 hidden">Insufficient stock!</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Reference Number</label>
+                        <input type="text" id="referenceNumber"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent"
+                            placeholder="e.g., PO-2025-001">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Date *</label>
+                        <input type="date" id="movementDate" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                        <textarea id="movementNotes" rows="3"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-600 focus:border-transparent"
+                            placeholder="Additional information..."></textarea>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end space-x-3 mt-6 pt-6 border-t border-gray-200">
+                    <button type="button" onclick="closeMovementModal()" 
+                        class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                        class="px-6 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg font-medium">
+                        Save Movement
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="detailsModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
+            <div class="border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+                <h3 class="text-xl font-bold text-gray-900">Movement Details</h3>
+                <button onclick="closeDetailsModal()" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div id="detailsContent" class="p-6 space-y-4">
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg hidden transform transition-all duration-300">
+        <div class="flex items-center space-x-3">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+            <span id="toastMessage">Success!</span>
+        </div>
+    </div>
+
+    <script src="data/sample-data.js"></script>
+    <script src="assets/js/storage.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/movements.js"></script>
+    <script>
+        if (!isAuthenticated()) {
+            window.location.href = 'index.html';
+        }
+
+        const user = getCurrentUser();
+        document.getElementById('userName').textContent = user.fullName;
+        document.getElementById('userRole').textContent = user.role;
+        document.getElementById('mobileUserName').textContent = user.fullName;
+        document.getElementById('mobileUserRole').textContent = user.role;
+        document.getElementById('headerUserName').textContent = user.fullName;
+        document.getElementById('headerUserRole').textContent = user.role;
+
+        lucide.createIcons();
+
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.getElementById('mobileMenu').classList.remove('hidden');
+            setTimeout(() => lucide.createIcons(), 100);
+        });
+
+        document.getElementById('closeMobileMenu').addEventListener('click', function() {
+            document.getElementById('mobileMenu').classList.add('hidden');
+        });
+
+        document.getElementById('mobileMenu').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.add('hidden');
+            }
+        });
+
+        document.querySelectorAll('input[name="movementType"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                setTimeout(() => lucide.createIcons(), 50);
+                updateAvailableStock();
+            });
+        });
+
+        initMovementsPage();
+    </script>
+</body>
+</html>

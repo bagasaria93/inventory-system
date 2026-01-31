@@ -1,0 +1,183 @@
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+.status-tab {
+    transition: all 0.3s ease;
+}
+
+.report-tab {
+    transition: all 0.3s ease;
+}
+
+#toast {
+    z-index: 9999;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    opacity: 1;
+}
+
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    
+    .print-area, .print-area * {
+        visibility: visible;
+    }
+    
+    .print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+    }
+    
+    aside, header, button, .no-print {
+        display: none !important;
+    }
+}
+
+.modal-backdrop {
+    backdrop-filter: blur(2px);
+}
+
+select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+    padding-right: 2.5rem;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.dropdown {
+    position: relative;
+}
+
+.dropdown-menu {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    margin-top: 0.5rem;
+    background: white;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    min-width: 320px;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+}
+
+.dropdown-menu.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.notification-item {
+    transition: background-color 0.2s ease;
+}
+
+.notification-item:hover {
+    background-color: #f3f4f6;
+}
+
+.notification-badge {
+    animation: pulse 2s infinite;
+}
+
+.login-card {
+    box-shadow: -12px -12px 30px rgba(21, 128, 61, 0.15),
+                -6px -6px 15px rgba(21, 128, 61, 0.1),
+                0 10px 25px rgba(0, 0, 0, 0.12);
+    border: 1px solid rgba(21, 128, 61, 0.1);
+}
+
+.login-card:hover {
+    box-shadow: -16px -16px 40px rgba(21, 128, 61, 0.2),
+                -8px -8px 20px rgba(21, 128, 61, 0.15),
+                0 15px 35px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.profile-menu {
+    min-width: 200px;
+}
+
+.dropdown-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: none;
+}
+
+.dropdown-overlay.show {
+    display: block;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+#toast.show {
+    animation: slideIn 0.3s ease-out;
+}
+
+canvas {
+    max-height: 400px;
+}
+
+.hover\:scale-105:hover {
+    transform: scale(1.05);
+}
+
+@media (max-width: 768px) {
+    #mobileMenu {
+        animation: slideInLeft 0.3s ease-out;
+    }
+    
+    @keyframes slideInLeft {
+        from {
+            transform: translateX(-100%);
+        }
+        to {
+            transform: translateX(0);
+        }
+    }
+}
